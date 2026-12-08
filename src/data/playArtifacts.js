@@ -21,20 +21,20 @@ export const PLAY_ARTIFACTS = [
     thumbnailVideo: assetUrl("/play/carousel/carousel.mov") + "?v=1"
   },
   {
-    id: "stickers",
-    title: "Stickers",
-    kind: "stickers",
-    size: "md",
-    hideChromeLabel: true,
-    thumbnailVideo: assetUrl("/play/stickers/stickerSheet.mp4") + "?v=1"
-  },
-  {
     id: "posters",
     title: "Posters",
     kind: "posters",
     size: "md",
     thumbnail: POSTER_FRAMES[0]?.src,
     thumbnailSlides: POSTER_FRAMES.map((frame) => frame.src)
+  },
+  {
+    id: "stickers",
+    title: "Stickers",
+    kind: "stickers",
+    size: "md",
+    hideChromeLabel: true,
+    thumbnailVideo: assetUrl("/play/stickers/stickerSheet.mp4") + "?v=1"
   }
 ];
 

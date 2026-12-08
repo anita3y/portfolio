@@ -2,6 +2,19 @@ import { assetUrl } from "../utils/assetUrl.js";
 
 export const WORK_PROJECTS = [
   {
+    id: "tangents",
+    title: "Tangents",
+    headline: "Tangents",
+    company: "UX Club @ NYU",
+    status: "1st Place",
+    year: "2026",
+    tags: ["Design-a-thon", "Product design"],
+    href: "#",
+    /* Start ~00:11 so companion bar is fully in frame; loop before zoom crop (~18s). */
+    thumbnailVideo: assetUrl("/thumbnails/tangents/09-companion-on-black.mp4") + "#t=11,18",
+    theme: "tangents"
+  },
+  {
     id: "ai-workflow",
     title: "Adapting Figma for AI Workflows (In-Progress)",
     headline: "Adapting Figma for AI Workflows (In-Progress)",
@@ -30,20 +43,6 @@ export const WORK_PROJECTS = [
     ],
     thumbnailSlideInterval: 450,
     theme: "dfa"
-  },
-  {
-    id: "tangents",
-    title: "Tangents",
-    headline: "Tangents",
-    company: "Tangents",
-    status: "In progress",
-    year: "2026",
-    tabYear: "Coming soon",
-    tags: [],
-    href: "#",
-    thumbnailVideo: assetUrl("/thumbnails/tangents/09-companion-on-black.mp4"),
-    theme: "tangents",
-    displayOnly: true
   }
 ];
 

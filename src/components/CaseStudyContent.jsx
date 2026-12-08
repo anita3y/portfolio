@@ -13,6 +13,7 @@ import InsightPanels from "./InsightPanels.jsx";
 import CaseStudySnapshot from "./CaseStudySnapshot.jsx";
 import CaseStudyConstructionSticky from "./CaseStudyConstructionSticky.jsx";
 import SiteFooter from "./SiteFooter.jsx";
+import PhotoCollage from "./PhotoCollage.jsx";
 import { PLAY_PROJECTS, WORK_PROJECTS } from "../data/projects.js";
 import {
   getCaseStudyPassword,
@@ -139,16 +140,76 @@ function CaseStudyHeroMedia({
   const [videoFailed, setVideoFailed] = useState(false);
   const slides = heroSlides?.length ? heroSlides.map(normalizeMediaItem) : null;
   const intervalMs = heroSlideInterval ?? DEFAULT_HERO_SLIDE_MS;
-  const videoSrc = heroVideo
+  const heroVideoRaw = heroVideo
     ? typeof heroVideo === "string"
       ? heroVideo
       : heroVideo.src
     : null;
+  const heroFragment = (() => {
+    if (!heroVideoRaw || typeof heroVideoRaw !== "string") {
+      return { cleanSrc: heroVideoRaw, start: null, end: null };
+    }
+    const match = heroVideoRaw.match(/#t=([\d.]+)(?:,([\d.]+))?/);
+    if (!match) return { cleanSrc: heroVideoRaw, start: null, end: null };
+    return {
+      cleanSrc: heroVideoRaw.replace(/#t=[^#]*/, ""),
+      start: Number.parseFloat(match[1]),
+      end: match[2] != null ? Number.parseFloat(match[2]) : null
+    };
+  })();
+  const videoSrc = heroFragment.cleanSrc;
+  const videoStart = heroFragment.start;
+  const videoEnd = heroFragment.end;
   const showVideo = Boolean(videoSrc) && !videoFailed && !heroEmbed && !heroBento;
+  const heroVideoRef = useRef(null);
 
   useEffect(() => {
     setVideoFailed(false);
   }, [videoSrc]);
+
+  useEffect(() => {
+    if (!showVideo) return undefined;
+    const video = heroVideoRef.current;
+    if (!video) return undefined;
+
+    const seekStart = () => {
+      if (videoStart == null || Number.isNaN(videoStart)) return;
+      if (Math.abs(video.currentTime - videoStart) > 0.12) {
+        video.currentTime = videoStart;
+      }
+    };
+
+    const onMeta = () => {
+      seekStart();
+      video.play().catch(() => {});
+    };
+
+    const onTimeUpdate = () => {
+      if (videoEnd != null && !Number.isNaN(videoEnd) && video.currentTime >= videoEnd) {
+        video.currentTime = videoStart ?? 0;
+        video.play().catch(() => {});
+        return;
+      }
+      if (
+        videoStart != null &&
+        !Number.isNaN(videoStart) &&
+        video.loop &&
+        videoEnd == null &&
+        video.currentTime < 0.2
+      ) {
+        seekStart();
+      }
+    };
+
+    video.addEventListener("loadedmetadata", onMeta);
+    video.addEventListener("timeupdate", onTimeUpdate);
+    if (video.readyState >= 1) onMeta();
+
+    return () => {
+      video.removeEventListener("loadedmetadata", onMeta);
+      video.removeEventListener("timeupdate", onTimeUpdate);
+    };
+  }, [showVideo, videoSrc, videoStart, videoEnd]);
 
   useEffect(() => {
     if (!slides?.length || showVideo || heroBento) return undefined;
@@ -192,17 +253,20 @@ function CaseStudyHeroMedia({
   }
 
   if (showVideo) {
+    const cover = heroFit === "cover";
     const video = (
       <video
+        ref={heroVideoRef}
         className={[
           "cs-hero-video__player",
-          heroBackground && "cs-hero-video__player--contain"
+          cover && "cs-hero-video__player--cover",
+          !cover && heroBackground && "cs-hero-video__player--contain"
         ]
           .filter(Boolean)
           .join(" ")}
         src={videoSrc}
         autoPlay
-        loop
+        loop={videoEnd == null}
         muted
         playsInline
         preload="metadata"
@@ -221,7 +285,8 @@ function CaseStudyHeroMedia({
           "cs-placeholder--hero",
           "cs-hero-video",
           heroFlat && "cs-hero-slides--flat",
-          heroBorderless && "cs-hero-video--borderless"
+          heroBorderless && "cs-hero-video--borderless",
+          cover && "cs-hero-video--cover"
         ]
           .filter(Boolean)
           .join(" ")}
@@ -313,18 +378,78 @@ function CaseStudyHeroCarousel({ items, title }) {
 }
 
 function CaseStudyMediaSlot({ item, className }) {
+  const mediaFit =
+    item.fit === "contain" ? "contain" : item.fit === "cover" ? "cover" : undefined;
+  const chromeLabel = item.chromeLabel || null;
+  const chrome = Boolean(chromeLabel);
+  const rounded = Boolean(item.rounded) && !chrome;
+  /* Inner rounded box for contained clips (e.g. square video on a wide grey mat). */
+  const innerRounded = Boolean(item.innerRounded) && item.fit === "contain";
+  const mediaStyle = mediaFit ? { objectFit: mediaFit } : undefined;
+  const media = item.src ? (
+    <img
+      src={item.src}
+      alt={item.alt ?? ""}
+      loading="lazy"
+      decoding="async"
+      style={mediaStyle}
+    />
+  ) : item.video ? (
+    <video
+      src={item.video}
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload="metadata"
+      style={mediaStyle}
+    />
+  ) : item.label ? (
+    <span className="cs-slot__label">{item.label}</span>
+  ) : null;
+  const frame = (
+    <div
+      className={["cs-slot__frame", rounded && "cs-slot__frame--rounded"].filter(Boolean).join(" ")}
+      style={item.aspectRatio ? { aspectRatio: item.aspectRatio } : undefined}
+    >
+      {innerRounded && media ? (
+        <div
+          className="cs-slot__contain-media"
+          style={item.mediaAspectRatio ? { aspectRatio: item.mediaAspectRatio } : undefined}
+        >
+          {media}
+        </div>
+      ) : (
+        media
+      )}
+    </div>
+  );
+
   return (
-    <figure className={["cs-slot", item.wide && "cs-slot--wide", className].filter(Boolean).join(" ")}>
-      <div className="cs-slot__frame" style={item.aspectRatio ? { aspectRatio: item.aspectRatio } : undefined}>
-        {item.src ? (
-          <img src={item.src} alt={item.alt ?? ""} loading="lazy" decoding="async" />
-        ) : item.video ? (
-          <video src={item.video} autoPlay loop muted playsInline preload="metadata" />
-        ) : item.label ? (
-          <span className="cs-slot__label">{item.label}</span>
-        ) : null}
-      </div>
-      {item.caption ? <figcaption className="cs-slot__caption">{item.caption}</figcaption> : null}
+    <figure
+      className={[
+        "cs-slot",
+        chrome && "cs-slot--chrome",
+        rounded && "cs-slot--bare",
+        item.wide && "cs-slot--wide",
+        item.square && "cs-slot--square",
+        item.fit === "contain" && "cs-slot--contain",
+        className
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {chrome ? (
+        <div className="cs-slot__shell">
+          <figcaption className="cs-slot__chrome-label">{chromeLabel}</figcaption>
+          {frame}
+        </div>
+      ) : (
+        <>
+          {frame}
+          {item.caption ? <figcaption className="cs-slot__caption">{item.caption}</figcaption> : null}
+        </>
+      )}
     </figure>
   );
 }
@@ -411,7 +536,7 @@ function CaseStudySection({ section, children }) {
   return (
     <section id={section.id} className="cs-section">
       <div className="cs-section__main">
-        <h2 className="cs-section__title">{section.title}</h2>
+        {section.title ? <h2 className="cs-section__title">{section.title}</h2> : null}
         {section.summary && <p className="cs-section__summary">{section.summary}</p>}
         {children}
       </div>
@@ -422,7 +547,7 @@ function CaseStudySection({ section, children }) {
 function CaseStudySubsection({ subsection }) {
   return (
     <div id={subsection.id} className="cs-subsection">
-      <h3 className="cs-subsection__title">{subsection.title}</h3>
+      {subsection.title ? <h3 className="cs-subsection__title">{subsection.title}</h3> : null}
       {subsection.summary && <p className="cs-subsection__summary">{subsection.summary}</p>}
       {subsection.blocks?.map((block, index) => (
         <TextBlock key={block.heading ?? `${block.layout ?? "block"}-${index}`} block={block} />
@@ -450,13 +575,44 @@ function CaseStudyActions({ actions }) {
   );
 }
 
+function scrollCaseStudyToId(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const container = el.closest(".work-expand__scroll");
+  const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
+  if (container) {
+    const top =
+      el.getBoundingClientRect().top -
+      container.getBoundingClientRect().top +
+      container.scrollTop -
+      12;
+    container.scrollTo({ top: Math.max(0, top), behavior });
+    return;
+  }
+  const top = el.getBoundingClientRect().top + window.scrollY - 12;
+  window.scrollTo({ top: Math.max(0, top), behavior });
+}
+
 function TextBlock({ block }) {
   return (
     <div className={["cs-block", block.eyebrow && "cs-block--beat"].filter(Boolean).join(" ")}>
       {block.eyebrow && <p className="cs-block__eyebrow">{block.eyebrow}</p>}
       {block.heading && <h3 className="cs-block__heading">{block.heading}</h3>}
       {block.text && <p className="cs-block__text">{block.text}</p>}
-      {block.caption && <p className="cs-block__caption">{block.caption}</p>}
+      {block.caption && block.layout !== "mediaSlot" && (
+        <p className="cs-block__caption">{block.caption}</p>
+      )}
+      {block.jumpTo && (
+        <button
+          type="button"
+          className="cs-block__jump"
+          onClick={() => scrollCaseStudyToId(block.jumpTo)}
+        >
+          {block.jumpLabel || "Continue"}
+        </button>
+      )}
       {block.layout === "findings" && block.items?.length > 0 && (
         <div className={["cs-findings", block.variant === "plain" && "cs-findings--plain"].filter(Boolean).join(" ")}>
           {block.items.map((item) => (
@@ -480,7 +636,7 @@ function TextBlock({ block }) {
       )}
       {block.layout === "researchGraph" && <ResearchPathsGraph bleed={Boolean(block.bleed)} />}
       {block.layout === "insightPanels" && block.items?.length > 0 && <InsightPanels items={block.items} />}
-      {block.layout === "mediaSlot" && <CaseStudyMediaSlot item={{ ...block, caption: undefined }} />}
+      {block.layout === "mediaSlot" && <CaseStudyMediaSlot item={block} />}
       {block.layout === "showcase" && block.items?.length > 0 && (
         <div className="cs-showcase">
           {block.items.map((item, index) => (
@@ -717,6 +873,15 @@ function TextBlock({ block }) {
           })}
         </div>
       )}
+      {block.layout === "photoCollage" && block.images?.length > 0 && (
+        <PhotoCollage
+          photos={block.images.map((image) => normalizeMediaItem(image))}
+          ariaLabel={block.ariaLabel || "Weekend photos"}
+          className={["about-collage--case-study", block.collageClass]
+            .filter(Boolean)
+            .join(" ")}
+        />
+      )}
       {block.note && <p className="cs-block__note">{block.note}</p>}
     </div>
   );
@@ -924,7 +1089,7 @@ export function CaseStudyPreview({ study, compact = false, hideTabs = false, onS
       {!template && hasSubtitle ? <p className="cs-subtitle">{subtitle}</p> : null}
       {heroCarousel?.length ? (
         <CaseStudyHeroSlider items={heroCarousel} title={title} />
-      ) : template ? null : (
+      ) : template && !heroVideo ? null : (
       <CaseStudyHeroMedia
         heroEmbed={heroEmbed}
         heroEmbedTitle={title}
@@ -952,14 +1117,33 @@ export function CaseStudyPreview({ study, compact = false, hideTabs = false, onS
           ) : null}
           <h1 className="cs-title cs-title--under">{displayTitle}</h1>
           {hasSubtitle ? <p className="cs-subtitle">{subtitle}</p> : null}
-          {study.intro?.map((line) => (
-            <p key={line} className="cs-intro__text">
-              {/* *word* -> italic */}
-              {line.split(/(\*[^*]+\*)/g).map((part, i) =>
-                part.startsWith("*") ? <em key={i}>{part.slice(1, -1)}</em> : part
-              )}
-            </p>
-          ))}
+          {study.intro?.map((line, index) => {
+            if (line && typeof line === "object" && (line.src || line.image)) {
+              const src = line.src || line.image;
+              const credit = line.credit || line.caption;
+              return (
+                <figure key={src || `intro-media-${index}`} className="cs-intro__figure">
+                  <img
+                    src={src}
+                    alt={line.alt || credit || ""}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {credit ? <figcaption className="cs-intro__credit">{credit}</figcaption> : null}
+                </figure>
+              );
+            }
+            const text = typeof line === "string" ? line : line?.text;
+            if (!text) return null;
+            return (
+              <p key={text} className="cs-intro__text">
+                {/* *word* -> italic */}
+                {text.split(/(\*[^*]+\*)/g).map((part, i) =>
+                  part.startsWith("*") ? <em key={i}>{part.slice(1, -1)}</em> : part
+                )}
+              </p>
+            );
+          })}
         </div>
       )}
       {detailItems.length > 0 && (
@@ -1219,11 +1403,18 @@ export function CaseStudyFullContent({
   const embedRef = useRef(null);
   useBlurReveal(embedRef, scrollRoot, study.template === "v2", study.id);
   const topTab = PLAY_PROJECTS.some((project) => project.id === study.id) ? "play" : "work";
+  const essay = study.layout === "essay" || study.hideSectionNav;
+  const navHidden = hideNav || Boolean(study.hideSectionNav);
 
   return (
     <div
       ref={embedRef}
-      className={["cs-embed", compact && "cs-embed--compact", study.template && `cs-embed--${study.template}`]
+      className={[
+        "cs-embed",
+        compact && "cs-embed--compact",
+        study.template && `cs-embed--${study.template}`,
+        essay && "cs-embed--essay"
+      ]
         .filter(Boolean)
         .join(" ")}
     >
@@ -1244,7 +1435,7 @@ export function CaseStudyFullContent({
         study={study}
         scrollRoot={scrollRoot}
         compact={compact}
-        hideNav={hideNav}
+        hideNav={navHidden}
         onBack={onBack}
         onSelectRelated={onSelectRelated}
       />
