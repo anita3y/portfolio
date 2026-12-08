@@ -1,115 +1,166 @@
+import { assetUrl } from "../../utils/assetUrl.js";
+
 /*
- * Case study template v2. Stub for Tangents — structure matches AI Workflow.
- * Swap placeholders for real copy and media when ready.
+ * Tangents — personal essay + demo showcase.
+ * Chapters: How it all started / Introducing Tangents.
  */
+
+const THUMB_HERO = assetUrl("/thumbnails/tangents/09-companion-on-black.mp4") + "#t=11,18";
+const LUPI_CREATIVE_PROCESS = assetUrl(
+  "/case-studies/tangents/Lupi_1_creative_process_cropped.mp4"
+);
+const LUPI_AI_LOOP = assetUrl("/case-studies/tangents/Lupi_4_AI_loop.mp4");
+const SCROLLING_DEMO = assetUrl(
+  "/case-studies/tangents/start-tangent-and-scrolling-edited.mp4"
+);
+const SOLUTION_DEMO = assetUrl("/case-studies/tangents/SolutionDesktopdemo.mov");
+const ENDING_SESSION_DEMO = assetUrl("/case-studies/tangents/ending-session.mov");
+const CREDITS_WORDMARK = assetUrl("/case-studies/tangents/credits-wordmark.png");
+const WEEKEND_CHECK = assetUrl("/case-studies/tangents/weekend/01-check.jpg");
+const WEEKEND_TEES = assetUrl("/case-studies/tangents/weekend/02-tees.png");
 
 export const TANGENTS_CASE_STUDY = {
   id: "tangents",
   template: "v2",
+  layout: "essay",
   title: "Tangents",
 
-  intro: [
-    "TODO one or two sentences on what Tangents is and what you shipped or studied."
-  ],
+  /* Same asset + crop as the Work card thumb (1024/474 cover), not full-bleed. */
+  heroVideo: THUMB_HERO,
+  heroAspectRatio: "1024 / 474",
+  heroFlat: true,
+  heroBorderless: true,
+  heroFit: "cover",
 
-  snapshot: true,
+  /* Title sits under the hero; story lives in the personal chapters. */
+  intro: [],
 
   detailsVariant: "compact",
   details: [
-    { label: "role", value: "TODO role" },
-    { label: "timeline", value: "TODO timeline" },
-    { label: "team", value: "TODO team" },
-    { label: "skills", value: "TODO skills" }
+    { label: "role", value: "Product Designer" },
+    {
+      label: "context",
+      value: "UX Club @ NYU design-a-thon · “the journey” · 1st Place"
+    },
+    { label: "team", value: "Anita Yan, Angela Lau, Jessica Lu" },
+    { label: "skills", value: "Product design, prototyping, interaction" }
   ],
 
   sections: [
     {
-      id: "overview",
-      title: "overview",
-      subsections: [
-        {
-          id: "findings",
-          title: "Findings",
-          blocks: [
-            {
-              eyebrow: "The problem",
-              heading: "TODO one-line problem.",
-              text: "TODO one sentence on the gap or friction."
-            },
-            {
-              eyebrow: "Insights",
-              layout: "insightPanels",
-              items: [
-                { diagram: "reference", caption: "TODO insight one." },
-                { diagram: "trail", caption: "TODO insight two." },
-                { diagram: "alone", caption: "TODO insight three." }
-              ]
-            }
-          ]
-        },
-        {
-          id: "placeholders",
-          title: "Placeholders",
-          blocks: [
-            {
-              layout: "showcase",
-              items: [
-                { label: "Dot animation", aspectRatio: "16 / 10", wide: true },
-                { label: "Collage 1", aspectRatio: "1 / 1" },
-                { label: "Collage 2", aspectRatio: "1 / 1" }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "process",
-      title: "process",
-      subsections: [
-        {
-          id: "approach",
-          title: "Approach",
-          blocks: [
-            {
-              layout: "findings",
-              variant: "plain",
-              items: [
-                { tag: "01", title: "TODO process beat one." },
-                { tag: "02", title: "TODO process beat two." },
-                { tag: "03", title: "TODO process beat three." }
-              ]
-            }
-          ]
-        },
-        {
-          id: "key-learnings",
-          title: "Key learnings",
-          blocks: [
-            {
-              layout: "learnings",
-              items: [
-                {
-                  lead: "TODO learning one.",
-                  text: "TODO short note."
-                },
-                {
-                  lead: "TODO learning two.",
-                  text: "TODO short note."
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: "after",
-      title: "after",
+      id: "how-it-all-started",
+      title: "How it all started",
       blocks: [
         {
-          heading: "TODO closing line.",
-          text: "TODO thanks or what comes next."
+          text: "UX Club @ NYU’s design-a-thon was about “the journey”. We instinctively thought of the creative process, the part of design most at stake of flattening as AI becomes prevalent. AI can be part of the making, but the most human part shouldn’t be siloed."
+        },
+        {
+          text: "Coincidentally, we read Giorgia Lupi’s “in defense of the detour”. That became the foundation for Tangents."
+        },
+        {
+          layout: "mediaSlot",
+          video: LUPI_CREATIVE_PROCESS,
+          alt: "Giorgia Lupi’s creative process diagram",
+          fit: "contain",
+          aspectRatio: "1440 / 868"
+        },
+        {
+          layout: "mediaSlot",
+          video: LUPI_AI_LOOP,
+          alt: "Giorgia Lupi’s AI loop diagram",
+          fit: "contain",
+          aspectRatio: "2880 / 1080",
+          /* One credit after both Lupi clips. */
+          caption: "Giorgia Lupi, Pentagram"
+        },
+        {
+          text: "What would a tool look like that celebrated the mess of the creative process, rather than forcing it into linear paths? What if the detours were worth keeping?"
+        },
+        {
+          text: "That is the question that guided the creation of Tangents. Tangents is a creative workflow tool that tracks your progress as you make: the references you save, the paths you take, and the detours you would otherwise lose."
+        },
+        {
+          text: "We presented to judges from OpenAI, Google, Uber, and more, and won 1st Place. Big thank you to UXC@NYU!"
+        }
+      ]
+    },
+    {
+      id: "introducing-tangents",
+      title: "Introducing Tangents",
+      blocks: [
+        {
+          heading: "Play start a tangent",
+          layout: "mediaSlot",
+          video: SCROLLING_DEMO,
+          aspectRatio: "16 / 9",
+          note: "Passivity mattered. We didn’t want documenting the process to become extra labor, so Tangents lives as a browser extension, not only a standalone app. It leans on Granola and Cluely style passivity: capture while you stay in flow, and nudge when you need it."
+        },
+        {
+          heading: "Play desktop solution",
+          text: "We landed on a node-based map, inspired by FloraAI and FigJam, that captures the shape of thinking.",
+          layout: "mediaSlot",
+          video: SOLUTION_DEMO,
+          aspectRatio: "16 / 9"
+        },
+        {
+          text: "MCPs, bibliography, and share turned Tangents into a liaison between inspiration and actually creating."
+        },
+        {
+          heading: "Take it with you",
+          layout: "mediaSlot",
+          video: ENDING_SESSION_DEMO,
+          /* Same outer 16:9 slot as the other Tangents demos; square clip contained on grey. */
+          aspectRatio: "16 / 9",
+          fit: "contain",
+          mediaAspectRatio: "740 / 810",
+          innerRounded: true,
+          note: "We also knew we didn’t want the graphs to just sit there. We wanted them to shape what comes after ideating: documentation, MCPs for creative technologists, a way to share your thinking with AI that matches your mental model, and describing your process so the AI understands what you’re referring to."
+        },
+        {
+          heading: "Credits",
+          layout: "mediaSlot",
+          src: CREDITS_WORDMARK,
+          alt: "Tangents wordmark with riso scribbles",
+          fit: "contain",
+          aspectRatio: "1174 / 664"
+        },
+        {
+          text: "I also led visual design, inspired by riso and scribbles: the things that show process. Typeface by Angela. Jessica built the first node-based maps; I refined them and connected them to the browser extension."
+        },
+        {
+          heading: "From the weekend",
+          layout: "photoCollage",
+          collageClass: "about-collage--weekend",
+          ariaLabel: "Photos from the Tangents design-a-thon weekend",
+          images: [
+            {
+              id: "weekend-check",
+              src: WEEKEND_CHECK,
+              alt: "Anita, Angela, and Jessica holding the Tangents 1st Place Designathon check"
+            },
+            {
+              id: "weekend-tees",
+              src: WEEKEND_TEES,
+              alt: "Two teammates holding Building Crew event t-shirts"
+            }
+          ]
+        },
+        {
+          layout: "learnings",
+          items: [
+            {
+              lead: "Thank you, UX Club,",
+              text: "and everyone who showed up and made such a fun event happen. And for the design resources you share in an industry that can feel overwhelming."
+            },
+            {
+              lead: "Thank you to my teammates.",
+              text: "You made a stressful weekend occasionally very fun."
+            },
+            {
+              lead: "I learned a lot",
+              text: "about working under pressure, thinking about the whole product for once, and creating without limits besides time."
+            }
+          ]
         }
       ]
     }

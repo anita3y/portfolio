@@ -1,7 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 const DEFAULT_SLIDE_MS = 500;
+
+/** Parse HTML media fragments: #t=11 or #t=11,18 (start[,end] seconds). */
+function parseVideoMediaFragment(src) {
+  if (!src || typeof src !== "string") {
+    return { cleanSrc: src, start: null, end: null };
+  }
+  const match = src.match(/#t=([\d.]+)(?:,([\d.]+))?/);
+  if (!match) return { cleanSrc: src, start: null, end: null };
+  return {
+    cleanSrc: src.replace(/#t=[^#]*/, ""),
+    start: Number.parseFloat(match[1]),
+    end: match[2] != null ? Number.parseFloat(match[2]) : null
+  };
+}
 
 export function ProjectCardMedia({
   thumbnail,
@@ -15,6 +29,7 @@ export function ProjectCardMedia({
   isHovered,
   comingSoon
 }) {
+  const videoRef = useRef(null);
   const [slideIndex, setSlideIndex] = useState(0);
   const [videoFailed, setVideoFailed] = useState(false);
   const slides = thumbnailSlides?.length ? thumbnailSlides : null;
@@ -22,10 +37,58 @@ export function ProjectCardMedia({
   const stack = thumbnailStack?.length ? thumbnailStack : null;
   const showVideo = Boolean(thumbnailVideo) && !videoFailed && !stack;
   const playSlides = Boolean(slides?.length) && !showVideo && (!thumbnailSlideOnHover || isHovered);
+  const { cleanSrc: videoSrc, start: videoStart, end: videoEnd } =
+    parseVideoMediaFragment(thumbnailVideo);
 
   useEffect(() => {
     setVideoFailed(false);
   }, [thumbnailVideo]);
+
+  useEffect(() => {
+    if (!showVideo) return undefined;
+    const video = videoRef.current;
+    if (!video) return undefined;
+
+    const seekStart = () => {
+      if (videoStart == null || Number.isNaN(videoStart)) return;
+      if (Math.abs(video.currentTime - videoStart) > 0.12) {
+        video.currentTime = videoStart;
+      }
+    };
+
+    const onMeta = () => {
+      seekStart();
+      video.play().catch(() => {});
+    };
+
+    const onTimeUpdate = () => {
+      if (videoEnd != null && !Number.isNaN(videoEnd) && video.currentTime >= videoEnd) {
+        video.currentTime = videoStart ?? 0;
+        video.play().catch(() => {});
+        return;
+      }
+      /* Native loop restarts at 0; re-apply fragment start. */
+      if (
+        videoStart != null &&
+        !Number.isNaN(videoStart) &&
+        video.loop &&
+        videoEnd == null &&
+        video.currentTime < Math.max(0, videoStart - 0.05) &&
+        video.currentTime < 0.2
+      ) {
+        seekStart();
+      }
+    };
+
+    video.addEventListener("loadedmetadata", onMeta);
+    video.addEventListener("timeupdate", onTimeUpdate);
+    if (video.readyState >= 1) onMeta();
+
+    return () => {
+      video.removeEventListener("loadedmetadata", onMeta);
+      video.removeEventListener("timeupdate", onTimeUpdate);
+    };
+  }, [showVideo, videoSrc, videoStart, videoEnd]);
 
   useEffect(() => {
     if (!playSlides) {
@@ -82,10 +145,11 @@ export function ProjectCardMedia({
     return (
       <div className="project-card__video-frame">
         <video
+          ref={videoRef}
           className="project-card__video"
-          src={thumbnailVideo}
+          src={videoSrc}
           autoPlay
-          loop
+          loop={videoEnd == null}
           muted
           playsInline
           preload="metadata"
