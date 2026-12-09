@@ -9235,7 +9235,7 @@ a.about-browser__url:hover .about-browser__url-text {
   align-items: start;
   column-gap: clamp(0.65rem, 1.4vw, 1.1rem);
   row-gap: clamp(0.85rem, 1.6vw, 1.25rem);
-  width: min(54rem, calc(100% - 5rem));
+  width: min(68rem, calc(100% - 5rem));
   margin: 0.35rem auto 3.5rem;
   padding: 0.35rem 0 1.25rem;
 }
@@ -10914,7 +10914,7 @@ a.about-browser__url:hover .about-browser__url-text {
   top: var(--wdeal-top, 5.4rem);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(54rem, calc(100% - 5rem));
+  width: min(68rem, calc(100% - 5rem));
   margin-inline: auto;
   column-gap: clamp(0.65rem, 1.4vw, 1.1rem);
   row-gap: clamp(1.4rem, 2.6vw, 2.1rem);
@@ -10942,7 +10942,7 @@ a.about-browser__url:hover .about-browser__url-text {
   width: 100%;
   padding: 0;
   border: none;
-  border-radius: 8px; /* match Play .play-artifact__lift */
+  border-radius: 0; /* Work: sharp corners (prefs) */
   overflow: hidden;
   background: #000;
   cursor: pointer;
@@ -10971,11 +10971,11 @@ a.about-browser__url:hover .about-browser__url-text {
   cursor: default;
 }
 
-/* Match Play thumb aspect (stopmotion 2880×2048) + 8px radius. */
+/* Match Play thumb aspect (stopmotion 2880×2048); Work stays sharp. */
 .wdeal-card .project-card__media {
   display: block;
   aspect-ratio: 2880 / 2048;
-  border-radius: 8px;
+  border-radius: 0;
   box-shadow: none;
 }
 
@@ -11791,10 +11791,10 @@ a.about-browser__url:hover .about-browser__url-text {
   opacity: 0.6;
 }
 
-/* Work + Play: 2-up, centered, slightly inset (shared size + 8px radius). */
+/* Work + Play: 2-up, centered, slightly inset (shared grid width). */
 .wdeal__grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(54rem, calc(100% - 5rem));
+  width: min(68rem, calc(100% - 5rem));
   max-width: none;
   margin-inline: auto;
   column-gap: clamp(0.65rem, 1.4vw, 1.1rem);
@@ -11814,7 +11814,7 @@ a.about-browser__url:hover .about-browser__url-text {
 .play-artifacts,
 .play-artifacts:is(*) {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(54rem, calc(100% - 5rem));
+  width: min(68rem, calc(100% - 5rem));
   margin-inline: auto;
   column-gap: clamp(0.65rem, 1.4vw, 1.1rem);
 }
