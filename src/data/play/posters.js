@@ -1,32 +1,17 @@
 import { assetUrl } from "../../utils/assetUrl.js";
 
+/** Three individual posters — each gets its own grey tray. */
 export const POSTER_FRAMES = [
   {
-    src: assetUrl("/thumbnails/poster-designs/frame-01.png"),
-    alt: "Poster design 1"
+    src: assetUrl("/play/posters/poster-do-nothing.jpg"),
+    alt: "Do Nothing and Win"
   },
   {
-    src: assetUrl("/thumbnails/poster-designs/frame-02.png"),
-    alt: "Poster design 2"
+    src: assetUrl("/play/posters/poster-estate-sale.jpg"),
+    alt: "Estate Sale"
   },
   {
-    src: assetUrl("/thumbnails/poster-designs/frame-03.png"),
-    alt: "Poster design 3"
-  },
-  {
-    src: assetUrl("/thumbnails/poster-designs/frame-04.png"),
-    alt: "Poster design 4"
-  },
-  {
-    src: assetUrl("/thumbnails/poster-designs/frame-05.png"),
-    alt: "Poster design 5"
-  },
-  {
-    src: assetUrl("/thumbnails/poster-designs/frame-06.png"),
-    alt: "Poster design 6"
-  },
-  {
-    src: assetUrl("/thumbnails/poster-designs/frame-07.png"),
-    alt: "Poster design 7"
+    src: assetUrl("/play/posters/poster-flower-market.jpg"),
+    alt: "Flower Market"
   }
 ];

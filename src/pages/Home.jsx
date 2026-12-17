@@ -17,7 +17,7 @@ import StatusCorner from "../components/StatusCorner.jsx";
 import WorkExpandSafe from "../components/WorkExpandSafe.jsx";
 import {
   PLAY_ARTIFACTS,
-  PLAY_ARTIFACT_IDS,
+  PLAY_OVERLAY_IDS,
   getPlayArtifact
 } from "../data/playArtifacts.js";
 import { PLAY_PROJECTS, WORK_PROJECTS } from "../data/projects.js";
@@ -51,14 +51,9 @@ const workIds = new Set(WORK_PROJECTS.filter((p) => !p.displayOnly).map((p) => p
 
 function resolveOpenPlay(openPlay) {
   if (typeof openPlay !== "string") return { artifactId: null, carouselId: null };
-  if (PLAY_ARTIFACT_IDS.has(openPlay)) {
+  /* Only video overlays open full-screen; trays stay in-grid. */
+  if (PLAY_OVERLAY_IDS.has(openPlay)) {
     return { artifactId: openPlay, carouselId: null };
-  }
-  if (openPlay === "poster-designs") {
-    return { artifactId: "posters", carouselId: null };
-  }
-  if (playIds.has(openPlay)) {
-    return { artifactId: "carousel", carouselId: openPlay };
   }
   return { artifactId: null, carouselId: null };
 }
@@ -212,7 +207,7 @@ export default function Home() {
   );
 
   const openPlayArtifact = useCallback((artifactId) => {
-    if (!getPlayArtifact(artifactId)) return;
+    if (!PLAY_OVERLAY_IDS.has(artifactId)) return;
     setOpenPlayArtifactId(artifactId);
   }, []);
 

@@ -48,6 +48,20 @@ body {
   -webkit-font-smoothing: antialiased;
   caret-color: var(--caret-color);
   overscroll-behavior-y: auto;
+  cursor: auto;
+}
+
+/* System cursor only — custom/morph cursor removed (laggy). */
+.custom-cursor,
+.custom-cursor-subtitle-tag,
+.custom-cursor-tab-morph {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+body.custom-cursor-active,
+body.custom-cursor-active * {
+  cursor: auto !important;
 }
 
 /* Programmatic anchors / scrollIntoView only — trackpad stays native.
@@ -8878,14 +8892,13 @@ a.about-browser__url:hover .about-browser__url-text {
   padding: 0;
 }
 
-/* ——— Play artifacts grid (2 per row; stopmotion aspect; rounded like Work) ——— */
+/* ——— Play masonry: 3 columns, tiles sized to content (zegzulka-like) ——— */
 .play-artifacts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  column-gap: clamp(0.65rem, 1.4vw, 1.1rem);
-  row-gap: clamp(0.85rem, 1.6vw, 1.25rem);
-  width: min(68rem, calc(100% - 5rem));
+  --play-masonry-gap: clamp(0.55rem, 1.1vw, 0.9rem);
+  display: block;
+  column-count: 3;
+  column-gap: var(--play-masonry-gap);
+  width: min(68rem, calc(100% - 4.5rem));
   margin: 0.35rem auto 3.5rem;
   padding: 0.35rem 0 1.25rem;
 }
@@ -8897,11 +8910,482 @@ a.about-browser__url:hover .about-browser__url-text {
 .play-artifacts__cell--landscape,
 .play-artifacts__cell--md,
 .play-artifacts__cell--sm {
-  grid-column: span 1;
-  grid-row: span 1;
-  min-width: 0;
+  display: block;
   width: 100%;
-  margin-top: 0;
+  margin: 0 0 var(--play-masonry-gap);
+  min-width: 0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  /* Keep column cells painted while child transforms/filters update */
+  backface-visibility: hidden;
+}
+
+@media (max-width: 900px) {
+  .play-artifacts {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .play-artifacts {
+    column-count: 1;
+  }
+}
+
+/* ——— Grey trays — height follows content (masonry tiles) ———
+   Do NOT use isolation + transitioning filter here: that combo white-flashes
+   stickers and can blank sibling masonry cells in CSS columns.
+   Soft shadows stay static on the media (not the piece). Extra top pad =
+   room for shadows without needing overflow gymnastics. */
+.play-tray {
+  --play-tray-bg: #e8e9ee;
+  --play-tray-pad-x: clamp(1.05rem, 2.1vw, 1.45rem);
+  --play-tray-pad-top: clamp(1.35rem, 2.6vw, 1.85rem);
+  --play-tray-pad-bottom: clamp(1.05rem, 2.1vw, 1.45rem);
+  --play-tray-piece-shadow: drop-shadow(0 10px 14px rgba(28, 28, 32, 0.16));
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: var(--play-tray-pad-top) var(--play-tray-pad-x) var(--play-tray-pad-bottom);
+  border-radius: 14px;
+  background: var(--play-tray-bg);
+  box-shadow:
+    0 1px 2px rgba(40, 44, 56, 0.04),
+    0 8px 20px rgba(40, 44, 56, 0.07);
+  overflow: clip;
+}
+
+.play-tray__stage {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+}
+
+.play-tray__piece {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: auto;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+  user-select: none;
+  /* No filter on the piece — hover/tug only moves transform (JS). */
+  filter: none;
+  z-index: 1;
+}
+
+.play-tray__piece:active,
+.play-tray__piece.is-tugging {
+  cursor: auto;
+  z-index: 2;
+  filter: none;
+}
+
+.play-tray__piece:focus-visible {
+  outline: 2px solid rgba(74, 132, 184, 0.45);
+  outline-offset: 4px;
+}
+
+.play-tray__piece img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  /* Static silhouette shadow — never transition (avoids white flash) */
+  filter: var(--play-tray-piece-shadow);
+}
+
+/* Video / collage trays — still by default, hover plays */
+.play-tray--video {
+  padding: clamp(0.95rem, 1.9vw, 1.35rem);
+}
+
+.play-tray__video {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: auto;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 8px;
+  overflow: clip;
+  box-shadow: 0 4px 14px rgba(20, 22, 28, 0.1);
+  transition: box-shadow 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.play-tray__video:hover,
+.play-tray__video.is-playing {
+  box-shadow:
+    0 10px 26px rgba(20, 22, 28, 0.14),
+    0 2px 6px rgba(20, 22, 28, 0.06);
+  transform: translateY(-2px);
+}
+
+.play-tray__video:focus-visible {
+  outline: 2px solid rgba(74, 132, 184, 0.45);
+  outline-offset: 4px;
+}
+
+.play-tray__video-still,
+.play-tray__video-media {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  vertical-align: top;
+}
+
+.play-tray__video-still {
+  position: relative;
+  z-index: 1;
+}
+
+.play-tray__video-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.play-tray__video.is-playing .play-tray__video-media {
+  opacity: 1;
+  z-index: 2;
+}
+
+.play-tray__video.is-playing .play-tray__video-still {
+  opacity: 0;
+}
+
+/* Folder tray — smaller sticker + extra top pad so lift shadow isn’t clipped */
+.play-tray--folder {
+  --play-tray-pad-top: clamp(2.15rem, 4vw, 2.85rem);
+  --play-tray-pad-x: clamp(1.25rem, 2.5vw, 1.7rem);
+  --play-tray-pad-bottom: clamp(1.35rem, 2.6vw, 1.8rem);
+  --play-tray-piece-shadow: drop-shadow(0 12px 16px rgba(28, 28, 32, 0.18));
+  overflow: clip;
+}
+
+.play-tray__stage--folder .play-tray__swap {
+  width: min(46%, 6.75rem);
+}
+
+.play-tray--folder .play-tray__piece,
+.play-tray--folder .play-tray__piece.is-tugging {
+  filter: none;
+}
+
+.play-tray__stage--folder .hero-sticker--folder {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 388 / 280;
+}
+
+.play-tray__stage--folder .hero-sticker__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: var(--play-tray-piece-shadow);
+}
+
+/* Friends stamps — drag across full grey via JS bounds; clip stays on tray */
+.play-tray--stamps {
+  --play-tray-pad-top: clamp(1.15rem, 2.2vw, 1.55rem);
+  --play-tray-pad-x: clamp(1rem, 2vw, 1.35rem);
+  --play-tray-pad-bottom: clamp(1rem, 2vw, 1.35rem);
+  overflow: clip;
+}
+
+.play-tray__stage--stamps {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 3.05;
+  min-height: 7.5rem;
+  max-height: 11rem;
+  overflow: visible;
+  pointer-events: auto;
+}
+
+.play-tray__stamp {
+  position: absolute;
+  width: min(48%, 7.25rem);
+  pointer-events: auto;
+}
+
+.play-tray__stamp--about {
+  top: 6%;
+  left: 8%;
+  width: min(54%, 7.75rem);
+  z-index: 2;
+}
+
+.play-tray__stamp--prom {
+  top: 24%;
+  left: 42%;
+  width: min(48%, 6.85rem);
+  z-index: 1;
+}
+
+/* Envelope tray — padded glow room; smooth open/tug (stay inside grey) */
+.play-tray--envelope {
+  --play-tray-pad-top: clamp(1.85rem, 3.4vw, 2.5rem);
+  --play-tray-pad-x: clamp(1.2rem, 2.4vw, 1.65rem);
+  --play-tray-pad-bottom: clamp(1.25rem, 2.5vw, 1.7rem);
+  --play-tray-piece-shadow: drop-shadow(0 12px 16px rgba(28, 28, 32, 0.16));
+  overflow: clip;
+}
+
+.play-tray__stage--envelope .play-tray__swap {
+  width: min(52%, 7.75rem);
+}
+
+.play-tray--envelope .play-tray__piece,
+.play-tray--envelope .play-tray__piece.is-tugging {
+  /* Ease pointer tug only — never animate filter (white flash) */
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: none;
+}
+
+.play-tray--envelope .play-tray__piece.is-tugging {
+  transition: transform 0.18s ease-out;
+}
+
+.play-tray__stage--envelope .hero-sticker--envelope {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 388 / 300;
+}
+
+.play-tray__stage--envelope .hero-sticker__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: var(--play-tray-piece-shadow);
+  /* Longer crossfade than global hero sticker (was 0.22s — felt snappy/cranky) */
+  transition: opacity 0.48s cubic-bezier(0.33, 1, 0.42, 1);
+}
+
+.play-tray--envelope .play-tray__piece.is-tugging .hero-sticker__img,
+.play-tray--envelope .play-tray__piece:hover .hero-sticker__img {
+  transition: opacity 0.36s cubic-bezier(0.33, 1, 0.42, 1);
+}
+
+/* Open swap stickers on tray piece hover/tug (not only .hero-sticker:hover) */
+.play-tray__piece.is-tugging .hero-sticker__img--closed,
+.play-tray__piece:hover .hero-sticker__img--closed,
+.play-tray__piece:focus-visible .hero-sticker__img--closed {
+  opacity: 0;
+}
+
+.play-tray__piece.is-tugging .hero-sticker__img--open,
+.play-tray__piece:hover .hero-sticker__img--open,
+.play-tray__piece:focus-visible .hero-sticker__img--open {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-tray--envelope .play-tray__piece,
+  .play-tray--envelope .play-tray__piece.is-tugging,
+  .play-tray__stage--envelope .hero-sticker__img {
+    transition: none;
+  }
+}
+
+/* Carousel tray — full-width span + large coverflow (fills grey, albums readable) */
+.play-artifacts__cell--tray-carousel {
+  column-span: all;
+  width: 100%;
+}
+
+.play-tray--carousel {
+  padding: clamp(0.75rem, 1.5vw, 1.1rem) clamp(0.35rem, 1vw, 0.65rem) 0.85rem;
+  background: #e8e9ee;
+}
+
+.play-tray__stage--carousel {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.play-tray__stage--carousel .play-picker {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  gap: 0.35rem;
+  padding: 0;
+  transform: none;
+}
+
+.play-tray__stage--carousel .play-flow-clip {
+  /* Kill page-level bloom padding that left empty grey in the tray */
+  margin: 0;
+  padding: 0.35rem 0 0.15rem;
+  min-height: clamp(16rem, 28vw, 22rem);
+  height: clamp(16rem, 28vw, 22rem);
+}
+
+.play-tray__stage--carousel .play-flow {
+  height: 100%;
+  perspective: 1200px;
+}
+
+.play-tray__stage--carousel .play-flow__card {
+  width: min(34%, 18rem);
+}
+
+.play-tray__stage--carousel .play-picker__meta {
+  margin: 0.15rem 0 0.1rem;
+  min-height: 0;
+}
+
+.play-tray__stage--carousel .play-picker__title {
+  color: #1c1c22;
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+}
+
+.play-tray__stage--carousel .play-picker__artist {
+  color: #6b6e78;
+  font-size: clamp(0.8rem, 1.1vw, 0.92rem);
+}
+
+.play-tray__stage--carousel .play-scrubber {
+  margin-top: 0.2rem;
+  padding-bottom: 0;
+}
+
+.play-tray__stage--carousel .play-scrubber__tick {
+  background: rgba(28, 28, 34, 0.22);
+}
+
+.play-tray__stage--carousel .play-scrubber__tick.is-selected {
+  background: #1c1c22;
+}
+
+.play-tray__stage--carousel .play-flow-edge {
+  display: none;
+}
+
+/* Poster trays — roomy top pad so hover lift/shadow stays inside grey */
+.play-tray--poster {
+  --play-tray-pad-top: clamp(1.75rem, 3.2vw, 2.35rem);
+  --play-tray-pad-x: clamp(1.35rem, 2.8vw, 1.9rem);
+  --play-tray-pad-bottom: clamp(1.45rem, 2.9vw, 2rem);
+  overflow: clip;
+}
+
+.play-tray__stage--poster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.play-tray__poster-card {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: min(72%, 12.5rem);
+  height: auto;
+  margin: 0 auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: auto;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 6px;
+  transform-origin: center center;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s ease;
+  /* Downward-biased so top edge doesn’t need to escape the tray */
+  box-shadow: 0 6px 16px rgba(20, 22, 28, 0.12);
+}
+
+.play-tray__poster-card.is-hovering {
+  z-index: 2;
+  transition:
+    transform 0.1s ease-out,
+    box-shadow 0.2s ease;
+  box-shadow:
+    0 14px 28px rgba(20, 22, 28, 0.18),
+    0 4px 10px rgba(20, 22, 28, 0.08);
+}
+
+.play-tray__poster-card:focus-visible {
+  outline: 2px solid rgba(74, 132, 184, 0.45);
+  outline-offset: 4px;
+}
+
+.play-tray__poster-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 4px;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-tray__poster-card,
+  .play-tray__poster-card.is-hovering {
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .play-tray {
+    border-radius: 12px;
+  }
+
+  .play-tray__stage--stamps {
+    min-height: 7rem;
+    max-height: 10rem;
+  }
+
+  .play-tray__stage--carousel .play-flow-clip {
+    min-height: 14rem;
+    height: 14rem;
+  }
+
+  .play-tray__stage--carousel .play-flow__card {
+    width: min(42%, 12rem);
+  }
 }
 
 .project-card__media--carousel-albums {
@@ -10612,6 +11096,16 @@ a.about-browser__url:hover .about-browser__url-text {
   object-position: 28% 50%;
 }
 
+/* Vanity thumb is already a zoomed phone + pink field — fill the Work card. */
+.project-card__media--vanity {
+  background: #f7c9d4;
+}
+
+.project-card__media--vanity .project-card__video {
+  object-fit: cover;
+  object-position: center center;
+}
+
 .wdeal-card .project-card__visual,
 .wdeal-card:hover .project-card__visual {
   transform: none;
@@ -10908,6 +11402,8 @@ a.about-browser__url:hover .about-browser__url-text {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Match the grey mat so cover/fill clips don’t square-corner past the radius. */
+  border-radius: inherit;
 }
 
 /* Full-frame demos (Lupi etc.): never crop. Absolute fill keeps tall
@@ -11439,18 +11935,23 @@ a.about-browser__url:hover .about-browser__url-text {
 
 .play-artifacts,
 .play-artifacts:is(*) {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(68rem, calc(100% - 5rem));
+  column-count: 3;
+  width: min(68rem, calc(100% - 4.5rem));
   margin-inline: auto;
-  column-gap: clamp(0.65rem, 1.4vw, 1.1rem);
+  column-gap: var(--play-masonry-gap, clamp(0.55rem, 1.1vw, 0.9rem));
+}
+
+@media (max-width: 900px) {
+  .play-artifacts,
+  .play-artifacts:is(*) {
+    column-count: 2;
+  }
 }
 
 @media (max-width: 560px) {
   .play-artifacts {
-    grid-template-columns: minmax(0, 1fr);
+    column-count: 1;
     width: 100%;
-    column-gap: 0;
-    row-gap: 0.85rem;
   }
 
   .play-artifact__lift {
