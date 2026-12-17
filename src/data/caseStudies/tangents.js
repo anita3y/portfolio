@@ -14,7 +14,9 @@ const SCROLLING_DEMO = assetUrl(
   "/case-studies/tangents/start-tangent-and-scrolling-edited.mp4"
 );
 const SOLUTION_DEMO = assetUrl("/case-studies/tangents/SolutionDesktopdemo.mov");
-const ENDING_SESSION_DEMO = assetUrl("/case-studies/tangents/ending-session.mov");
+const TAKE_IT_WITH_YOU_DEMO = assetUrl(
+  "/case-studies/tangents/take-it-with-you.mov"
+);
 const CREDITS_WORDMARK = assetUrl("/case-studies/tangents/credits-wordmark.png");
 const WEEKEND_CHECK = assetUrl("/case-studies/tangents/weekend/01-check.jpg");
 const WEEKEND_TEES = assetUrl("/case-studies/tangents/weekend/02-tees.png");
@@ -74,10 +76,14 @@ export const TANGENTS_CASE_STUDY = {
           caption: "Giorgia Lupi, Pentagram"
         },
         {
-          text: "What would a tool look like that celebrated the mess of the creative process, rather than forcing it into linear paths? What if the detours were worth keeping?"
+          callout: {
+            emoji: "🧩",
+            label: "Problem",
+            text: "Creative tools flatten the process into linear paths. Detours worth keeping get lost, and documenting as you make becomes extra labor."
+          }
         },
         {
-          text: "That is the question that guided the creation of Tangents. Tangents is a creative workflow tool that tracks your progress as you make: the references you save, the paths you take, and the detours you would otherwise lose."
+          text: "What would a tool look like that celebrated the mess instead? That question guided Tangents. It tracks your progress as you make: the references you save, the paths you take, and the detours you would otherwise lose."
         },
         {
           text: "We presented to judges from OpenAI, Google, Uber, and more, and won 1st Place. Big thank you to UXC@NYU!"
@@ -108,12 +114,12 @@ export const TANGENTS_CASE_STUDY = {
         {
           heading: "Take it with you",
           layout: "mediaSlot",
-          video: ENDING_SESSION_DEMO,
-          /* Same outer 16:9 slot as the other Tangents demos; square clip contained on grey. */
-          aspectRatio: "16 / 9",
-          fit: "contain",
-          mediaAspectRatio: "740 / 810",
-          innerRounded: true,
+          video: TAKE_IT_WITH_YOU_DEMO,
+          /* Native ~16:10 — opaque dotted canvas fills the grey rounded mat (no letterbox). */
+          aspectRatio: "1286 / 826",
+          fit: "cover",
+          /* Bias left so the connecting card + arrow stay in frame if cover crops. */
+          objectPosition: "left center",
           note: "We also knew we didn’t want the graphs to just sit there. We wanted them to shape what comes after ideating: documentation, MCPs for creative technologists, a way to share your thinking with AI that matches your mental model, and describing your process so the AI understands what you’re referring to."
         },
         {

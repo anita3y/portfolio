@@ -3,11 +3,13 @@ import { hapticTick, pulseHapticClass } from "../utils/haptics.js";
 
 const MAX_TILT = 5;
 
-function ArtifactThumbMedia({ artifact }) {
+function ArtifactThumbMedia({ artifact, hovering = false }) {
   const slides = artifact.thumbnailSlides?.length ? artifact.thumbnailSlides : null;
   const videoRef = useRef(null);
   const [slideIndex, setSlideIndex] = useState(0);
   const [videoFailed, setVideoFailed] = useState(false);
+  /* Still frame until hover when both thumbnail + video are set (e.g. Collage). */
+  const hoverPlay = Boolean(artifact.thumbnail && artifact.thumbnailVideo);
 
   useEffect(() => {
     setVideoFailed(false);
@@ -19,13 +21,39 @@ function ArtifactThumbMedia({ artifact }) {
     if (!video) return undefined;
     video.muted = true;
     video.defaultMuted = true;
+
+    if (hoverPlay) {
+      const start = Number(artifact.thumbnailStart) || 0;
+      if (!hovering) {
+        video.pause();
+        try {
+          video.currentTime = start;
+        } catch {
+          /* seek may fail before metadata */
+        }
+        return undefined;
+      }
+      const play = () => {
+        video.play().catch(() => {});
+      };
+      play();
+      video.addEventListener("canplay", play);
+      return () => video.removeEventListener("canplay", play);
+    }
+
     const play = () => {
       video.play().catch(() => {});
     };
     play();
     video.addEventListener("canplay", play);
     return () => video.removeEventListener("canplay", play);
-  }, [artifact.thumbnailVideo, videoFailed]);
+  }, [
+    artifact.thumbnailVideo,
+    artifact.thumbnailStart,
+    videoFailed,
+    hoverPlay,
+    hovering
+  ]);
 
   useEffect(() => {
     if (!slides) {
@@ -48,13 +76,24 @@ function ArtifactThumbMedia({ artifact }) {
     };
   }, [slides]);
 
+  if (hoverPlay && !hovering && !videoFailed) {
+    return (
+      <img
+        className="play-artifact__img"
+        src={artifact.thumbnail}
+        alt=""
+        draggable={false}
+      />
+    );
+  }
+
   if (artifact.thumbnailVideo && !videoFailed) {
     return (
       <video
         ref={videoRef}
         className="play-artifact__video"
         src={artifact.thumbnailVideo}
-        autoPlay
+        autoPlay={!hoverPlay}
         loop
         muted
         playsInline
@@ -149,7 +188,7 @@ function ArtifactThumb({ artifact, onOpen }) {
       }}
     >
       <span ref={wrapRef} className="play-artifact__lift">
-        <ArtifactThumbMedia artifact={artifact} />
+        <ArtifactThumbMedia artifact={artifact} hovering={tilt.hovering} />
       </span>
     </button>
   );
