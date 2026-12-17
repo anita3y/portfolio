@@ -43,6 +43,21 @@ export const WORK_PROJECTS = [
     ],
     thumbnailSlideInterval: 450,
     theme: "dfa"
+  },
+  {
+    id: "vanity-beauty",
+    title: "Vanity (Coming Soon...)",
+    headline: "Vanity (Coming Soon...)",
+    company: "Vanity",
+    status: "Coming soon",
+    year: "2026",
+    tabYear: "2026",
+    tags: ["iOS", "Onboarding", "Mobile"],
+    href: "#",
+    /* Anita 2026-12-17 3:45 clip — full phone framing, no zoom crop. */
+    thumbnailVideo: assetUrl("/thumbnails/vanity/anita-recording.mp4") + "?v=345-full",
+    theme: "vanity",
+    displayOnly: true
   }
 ];
 

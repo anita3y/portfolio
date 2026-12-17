@@ -13,6 +13,18 @@ export const PLAY_ARTIFACTS = [
     video: assetUrl("/play/stopmotion/stopMotionCollageBlack.mp4") + "?v=1"
   },
   {
+    id: "collage",
+    title: "Collage",
+    kind: "video",
+    size: "md",
+    hideChromeLabel: true,
+    /* Still = dotted NYC skyline (~0:00); hover plays full clip. */
+    thumbnail: assetUrl("/play/collage/collage-thumb.png") + "?v=1",
+    thumbnailStart: 0,
+    thumbnailVideo: assetUrl("/play/collage/collage.mov") + "?v=1",
+    video: assetUrl("/play/collage/collage.mov") + "?v=1"
+  },
+  {
     id: "carousel",
     title: "Album carousel",
     kind: "carousel",

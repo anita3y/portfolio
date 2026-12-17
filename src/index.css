@@ -2270,6 +2270,16 @@ button:focus-visible {
   transform-origin: center center;
 }
 
+/* Vanity Work thumb: Anita's recording as-is (full phone + black side bars). */
+.project-card__media--vanity {
+  background: #000;
+}
+
+.project-card__media--vanity .project-card__video {
+  object-fit: cover;
+  object-position: center center;
+}
+
 .project-card__coming-soon {
   position: absolute;
   inset: 0;
