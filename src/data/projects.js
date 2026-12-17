@@ -23,7 +23,8 @@ export const WORK_PROJECTS = [
     year: "2026",
     tags: ["User research", "Figma desktop", "AI"],
     href: "#",
-    thumbnailVideo: assetUrl("/thumbnails/ai-workflow/ai-workflow-cs.mp4"),
+    /* Still: Jordan stack modal. Case study hero keeps ai-workflow-cs.mp4. */
+    thumbnail: assetUrl("/thumbnails/ai-workflow/ai-workflow-figma-stack-thumb.png"),
     theme: "ai-workflow"
   },
   {

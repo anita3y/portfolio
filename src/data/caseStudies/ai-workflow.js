@@ -17,7 +17,7 @@ export const AI_WORKFLOW_CASE_STUDY = {
   template: "v2",
   title: "Adapting Figma for AI Workflows (In-Progress)",
 
-  /* Opening video like Tangents / other studies — same loop as the Work thumb. */
+  /* Opening video for the case study banner/hero (Work card uses a still thumb). */
   heroVideo: THUMB_HERO,
   heroAspectRatio: "16 / 9",
   heroFlat: true,
