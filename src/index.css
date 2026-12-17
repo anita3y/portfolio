@@ -11096,9 +11096,9 @@ a.about-browser__url:hover .about-browser__url-text {
   object-position: 28% 50%;
 }
 
-/* Vanity thumb is already a zoomed phone + pink field — fill the Work card. */
+/* Vanity Work thumb: Anita's recording as-is (full phone + black side bars). */
 .project-card__media--vanity {
-  background: #f7c9d4;
+  background: #000;
 }
 
 .project-card__media--vanity .project-card__video {

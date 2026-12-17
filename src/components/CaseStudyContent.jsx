@@ -385,14 +385,18 @@ function CaseStudyMediaSlot({ item, className }) {
   const rounded = Boolean(item.rounded) && !chrome;
   /* Inner rounded box for contained clips (e.g. square video on a wide grey mat). */
   const innerRounded = Boolean(item.innerRounded) && item.fit === "contain";
-  const mediaStyle = mediaFit ? { objectFit: mediaFit } : undefined;
+  const mediaStyle = {
+    ...(mediaFit ? { objectFit: mediaFit } : null),
+    ...(item.objectPosition ? { objectPosition: item.objectPosition } : null)
+  };
+  const hasMediaStyle = Boolean(mediaFit || item.objectPosition);
   const media = item.src ? (
     <img
       src={item.src}
       alt={item.alt ?? ""}
       loading="lazy"
       decoding="async"
-      style={mediaStyle}
+      style={hasMediaStyle ? mediaStyle : undefined}
     />
   ) : item.video ? (
     <video
@@ -402,7 +406,7 @@ function CaseStudyMediaSlot({ item, className }) {
       muted
       playsInline
       preload="metadata"
-      style={mediaStyle}
+      style={hasMediaStyle ? mediaStyle : undefined}
     />
   ) : item.label ? (
     <span className="cs-slot__label">{item.label}</span>
