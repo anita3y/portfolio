@@ -17,7 +17,7 @@ export const AI_WORKFLOW_CASE_STUDY = {
   template: "v2",
   title: "Adapting Figma for AI Workflows (In-Progress)",
 
-  /* Opening video for the case study banner/hero (Work card uses Comment 1 mov). */
+  /* Opening video for the case study banner/hero. */
   heroVideo: THUMB_HERO,
   heroAspectRatio: "16 / 9",
   heroFlat: true,

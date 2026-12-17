@@ -23,8 +23,7 @@ export const WORK_PROJECTS = [
     year: "2026",
     tags: ["User research", "Figma desktop", "AI"],
     href: "#",
-    /* Work thumb: Figma CS Comment 1. Case study hero keeps ai-workflow-cs.mp4. */
-    thumbnailVideo: assetUrl("/thumbnails/ai-workflow/figma-cs-comment-1.mov"),
+    thumbnailVideo: assetUrl("/thumbnails/ai-workflow/ai-workflow-cs.mp4"),
     theme: "ai-workflow"
   },
   {
