@@ -58,7 +58,8 @@ export const WORK_PROJECTS = [
     tabYear: "2026",
     tags: ["iOS", "Onboarding", "Mobile"],
     href: "#",
-    thumbnailVideo: assetUrl("/thumbnails/vanity/onboarding-zoomed.mp4"),
+    /* Anita 2026-12-17 3:45 clip — full phone framing, no zoom crop. */
+    thumbnailVideo: assetUrl("/thumbnails/vanity/anita-recording.mp4") + "?v=345-full",
     theme: "vanity",
     displayOnly: true
   }
