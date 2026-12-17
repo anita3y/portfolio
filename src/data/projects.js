@@ -50,15 +50,15 @@ export const WORK_PROJECTS = [
   },
   {
     id: "vanity-beauty",
-    title: "Vanity Beauty App",
-    headline: "Low-friction onboarding for iOS app",
-    company: "Vanity Beauty App",
-    status: "Shipping...",
+    title: "Vanity (Coming Soon...)",
+    headline: "Vanity (Coming Soon...)",
+    company: "Vanity",
+    status: "Coming soon",
     year: "2026",
-    tabYear: "coming soon..",
+    tabYear: "2026",
     tags: ["iOS", "Onboarding", "Mobile"],
     href: "#",
-    thumbnailVideo: assetUrl("/thumbnails/vanity/card.mov"),
+    thumbnailVideo: assetUrl("/thumbnails/vanity/onboarding-zoomed.mp4"),
     theme: "vanity",
     displayOnly: true
   }

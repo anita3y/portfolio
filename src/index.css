@@ -2472,42 +2472,14 @@ button:focus-visible {
   transform-origin: center center;
 }
 
+/* Vanity thumb is already a zoomed phone + pink field — fill the Work card. */
 .project-card__media--vanity {
-  background: #000;
-}
-
-.project-card__media--vanity .project-card__visual {
-  transform-origin: 50% 100%;
-}
-
-.project-card__media--vanity .project-card__video-frame {
-  position: absolute;
-  top: auto;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  width: min(34%, 12.75rem);
-  height: 68%;
-  margin-inline: auto;
-  overflow: hidden;
-  border-radius: 0;
-  isolation: isolate;
-  background: #ffffff;
-  mask-image: radial-gradient(#fff, #000);
-  -webkit-mask-image: -webkit-radial-gradient(#fff, #000);
+  background: #f7c9d4;
 }
 
 .project-card__media--vanity .project-card__video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
   object-fit: cover;
-  object-position: center top;
-  transform: none;
-  border-radius: 0;
-  clip-path: none;
+  object-position: center center;
 }
 
 .project-card__coming-soon {
