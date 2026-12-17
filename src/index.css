@@ -10569,7 +10569,7 @@ a.about-browser__url:hover .about-browser__url-text {
   width: 100%;
   padding: 0;
   border: none;
-  border-radius: 0; /* Work: sharp corners (prefs) */
+  border-radius: 8px; /* match Play .play-artifact__lift */
   overflow: hidden;
   background: #000;
   cursor: pointer;
@@ -10598,11 +10598,11 @@ a.about-browser__url:hover .about-browser__url-text {
   cursor: default;
 }
 
-/* Match Play thumb aspect (stopmotion 2880×2048); Work stays sharp. */
+/* Match Play thumb aspect (stopmotion 2880×2048); rounded like Play. */
 .wdeal-card .project-card__media {
   display: block;
   aspect-ratio: 2880 / 2048;
-  border-radius: 0;
+  border-radius: inherit;
   box-shadow: none;
 }
 
