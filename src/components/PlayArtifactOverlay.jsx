@@ -49,6 +49,8 @@ export default function PlayArtifactOverlay({
 }) {
   const artifact = getPlayArtifact(artifactId);
   const videoRef = useRef(null);
+  const closeTimer = useRef(0);
+  const [closing, setClosing] = useState(false);
   const [carouselId, setCarouselId] = useState(() => {
     if (initialCarouselId && getCarouselAlbum(initialCarouselId)) {
       return initialCarouselId;
@@ -57,7 +59,24 @@ export default function PlayArtifactOverlay({
   });
   /* Play is dark-only — no light theme toggle. */
   const albumTheme = "dark";
-  const sketchTheme = "dark";
+  const sketchTheme = "light";
+
+  const closingRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const requestClose = () => {
+    if (closingRef.current) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      onCloseRef.current();
+      return;
+    }
+    closingRef.current = true;
+    setClosing(true);
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => onCloseRef.current(), 440);
+  };
 
   useEffect(() => {
     if (!artifact) return undefined;
@@ -65,7 +84,16 @@ export default function PlayArtifactOverlay({
     document.title = `${artifact.title} | Anita Yan`;
 
     const onKey = (event) => {
-      if (event.key === "Escape") onClose();
+      if (event.key !== "Escape" || closingRef.current) return;
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) {
+        onCloseRef.current();
+        return;
+      }
+      closingRef.current = true;
+      setClosing(true);
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = window.setTimeout(() => onCloseRef.current(), 440);
     };
 
     document.addEventListener("keydown", onKey);
@@ -73,10 +101,11 @@ export default function PlayArtifactOverlay({
 
     return () => {
       document.removeEventListener("keydown", onKey);
+      window.clearTimeout(closeTimer.current);
       document.body.style.overflow = "";
       document.title = "Anita Yan";
     };
-  }, [artifact, onClose]);
+  }, [artifact]);
 
   useEffect(() => {
     if (initialCarouselId && getCarouselAlbum(initialCarouselId)) {
@@ -113,18 +142,19 @@ export default function PlayArtifactOverlay({
   };
 
   const showChromeLabel = !artifact.hideChromeLabel && Boolean(artifact.title);
-  const isCarousel = artifact.kind === "carousel";
-  const isSketchbook = artifact.kind === "iframe";
+  const isCarousel = artifact.kind === "carousel" || artifact.tray === "carousel";
+  const isSketchbook =
+    artifact.kind === "iframe" || artifact.tray === "sketchbook" || Boolean(artifact.iframeSrc);
   const isDark = true;
 
   const iframeSrc =
-    artifact.kind === "iframe" && artifact.iframeSrc
+    isSketchbook && artifact.iframeSrc
       ? withThemeParam(artifact.iframeSrc, sketchTheme)
       : null;
 
   return (
     <div
-      className="play-artifact-overlay"
+      className={["play-artifact-overlay", closing && "is-closing"].filter(Boolean).join(" ")}
       role="dialog"
       aria-modal="true"
       aria-label={artifact.title}
@@ -132,13 +162,21 @@ export default function PlayArtifactOverlay({
       <button
         type="button"
         className="play-artifact-overlay__backdrop"
-        onClick={onClose}
+        onClick={requestClose}
         aria-label="Close"
       />
       <div
         className={[
           "play-artifact-overlay__sheet",
-          `play-artifact-overlay__sheet--${artifact.kind}`,
+          `play-artifact-overlay__sheet--${
+            isSketchbook
+              ? "iframe"
+              : artifact.video
+                ? "video"
+                : isCarousel
+                  ? "carousel"
+                  : artifact.kind
+          }`,
           isDark && "is-dark"
         ]
           .filter(Boolean)
@@ -164,7 +202,7 @@ export default function PlayArtifactOverlay({
             <button
               type="button"
               className="play-artifact-overlay__close"
-              onClick={onClose}
+              onClick={requestClose}
               aria-label="Close"
               data-cursor-morph=""
             >
@@ -173,7 +211,7 @@ export default function PlayArtifactOverlay({
           </span>
         </div>
         <div className="play-artifact-overlay__body">
-          {artifact.kind === "carousel" ? (
+          {isCarousel ? (
             <PlayPicker
               projects={CAROUSEL_ALBUMS}
               selectedId={carouselId}
@@ -187,7 +225,7 @@ export default function PlayArtifactOverlay({
             </div>
           ) : null}
           {artifact.kind === "posters" ? <PosterArtifactViewer /> : null}
-          {artifact.kind === "video" && artifact.video ? (
+          {artifact.video && !isSketchbook ? (
             <div className="play-artifact-overlay__video-pad">
               <video
                 key={artifact.video}
@@ -204,7 +242,7 @@ export default function PlayArtifactOverlay({
               />
             </div>
           ) : null}
-          {artifact.kind === "iframe" && iframeSrc ? (
+          {isSketchbook && iframeSrc ? (
             <div className="play-artifact-overlay__iframe-pad">
               <iframe
                 key={iframeSrc}

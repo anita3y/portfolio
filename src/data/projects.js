@@ -5,41 +5,45 @@ export const WORK_PROJECTS = [
     id: "tangents",
     title: "Tangents",
     headline: "Tangents",
+    description: "First-place UX Club design-a-thon project, a node-based tool that captures the complexity of creative workflows",
     company: "UX Club @ NYU",
     status: "1st Place",
     year: "2026",
     tags: ["Design-a-thon", "Product design"],
     href: "#",
     /* Start ~00:11 so companion bar is fully in frame; loop before zoom crop (~18s). */
-    thumbnailVideo: assetUrl("/thumbnails/tangents/09-companion-on-black.mp4") + "#t=11,18",
-    theme: "tangents"
+    thumbnailVideo: assetUrl("/thumbnails/tangents/09-companion-on-pink.mp4") + "?v=clean#t=11,18",
+    theme: "tangents",
+    badge: "Design-a-thon Winner!"
   },
   {
     id: "ai-workflow",
-    title: "Adapting Figma for AI Workflows (In-Progress)",
-    headline: "Adapting Figma for AI Workflows (In-Progress)",
+    title: "Adapting Figma for AI Workflows",
+    headline: "Adapting Figma for AI Workflows",
+    description: "Semester-long design research project on AI-heavy design workflows and new Figma desktop features",
     company: "NYU Design Research",
     status: "In progress",
     year: "2026",
     tags: ["User research", "Figma desktop", "AI"],
     href: "#",
-    thumbnailVideo: assetUrl("/thumbnails/ai-workflow/ai-workflow-cs.mp4"),
+    thumbnailVideo: assetUrl("/thumbnails/ai-workflow/ai-workflow-cs-stitched.mp4") + "?v=upright",
     theme: "ai-workflow"
   },
   {
     id: "design-for-america",
-    title: "Design for America",
-    headline: "Modular Framer website, with handoff-first IA",
+    title: "Design for America @ NYU Website",
+    headline: "Design for America @ NYU Website",
+    description: "Website and brand identity for community of 1,000+ students",
     company: "Design for America @ NYU",
     status: "Shipped",
     year: "2026",
     tags: ["Framer", "Content strategy", "Nonprofit"],
     href: "#",
     thumbnailSlides: [
-      assetUrl("/thumbnails/dfa/frame-10.png"),
-      assetUrl("/thumbnails/dfa/frame-11.png"),
-      assetUrl("/thumbnails/dfa/frame-12.png"),
-      assetUrl("/thumbnails/dfa/frame-13.png")
+      assetUrl("/thumbnails/dfa/dfa-thumb-frame-1.jpg") + "?v=orig",
+      assetUrl("/thumbnails/dfa/dfa-thumb-frame-2.jpg") + "?v=orig",
+      assetUrl("/thumbnails/dfa/dfa-thumb-frame-3.jpg") + "?v=orig",
+      assetUrl("/thumbnails/dfa/dfa-thumb-frame-4.jpg") + "?v=orig"
     ],
     thumbnailSlideInterval: 450,
     theme: "dfa"
@@ -48,6 +52,7 @@ export const WORK_PROJECTS = [
     id: "vanity-beauty",
     title: "Vanity (Coming Soon...)",
     headline: "Vanity (Coming Soon...)",
+    description: "Onboarding, logging flows, and creator tools",
     company: "Vanity",
     status: "Coming soon",
     year: "2026",
@@ -55,7 +60,7 @@ export const WORK_PROJECTS = [
     tags: ["iOS", "Onboarding", "Mobile"],
     href: "#",
     /* Anita 2026-12-17 3:45 clip — full phone framing, no zoom crop. */
-    thumbnailVideo: assetUrl("/thumbnails/vanity/anita-recording.mp4") + "?v=345-full",
+    thumbnailVideo: assetUrl("/thumbnails/vanity/anita-recording-palette-blue.mp4") + "?v=palette-blue-2",
     theme: "vanity",
     displayOnly: true
   }

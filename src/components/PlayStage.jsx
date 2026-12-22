@@ -96,7 +96,14 @@ function PlayVideoEmbed({ project, study }) {
 }
 
 /** Cover-flow picker. Items need `{ id, cover, title, artist? }`. */
-export function PlayPicker({ projects, selectedId, onSelect, ariaLabel = "Play covers", spread = 1 }) {
+export function PlayPicker({
+  projects,
+  selectedId,
+  onSelect,
+  onActivate,
+  ariaLabel = "Play covers",
+  spread = 1
+}) {
   const reducedMotion = usePrefersReducedMotion();
   const selectedIndex = Math.max(
     0,
@@ -208,6 +215,10 @@ export function PlayPicker({ projects, selectedId, onSelect, ariaLabel = "Play c
   const onCardClick = (event, projectId) => {
     if (dragRef.current.moved) {
       event.preventDefault();
+      return;
+    }
+    if (projectId === selectedId && typeof onActivate === "function") {
+      onActivate(projectId);
       return;
     }
     onSelect(projectId);
