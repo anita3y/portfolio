@@ -15,9 +15,9 @@ const CONTEXT_CHIP = assetUrl("/case-studies/ai-workflow/ai-workflow-context-chi
 export const AI_WORKFLOW_CASE_STUDY = {
   id: "ai-workflow",
   template: "v2",
-  title: "Adapting Figma for AI Workflows (In-Progress)",
+  title: "Adapting Figma for AI Workflows",
 
-  /* Opening video like Tangents / other studies — same loop as the Work thumb. */
+  /* Opening video for the case study banner/hero. */
   heroVideo: THUMB_HERO,
   heroAspectRatio: "16 / 9",
   heroFlat: true,
@@ -145,7 +145,8 @@ export const AI_WORKFLOW_CASE_STUDY = {
               fit: "contain",
               wide: true,
               rounded: true,
-              innerRounded: true
+              innerRounded: true,
+              diagram: true
             },
             {
               text: "Context chip concept for AI workflow in Figma"

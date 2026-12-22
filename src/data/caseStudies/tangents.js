@@ -35,7 +35,9 @@ export const TANGENTS_CASE_STUDY = {
   heroFit: "cover",
 
   /* Title sits under the hero; story lives in the personal chapters. */
-  intro: [],
+  intro: [
+    "First-place UX Club design-a-thon project, a node-based tool that captures the complexity of creative workflows"
+  ],
 
   detailsVariant: "compact",
   details: [

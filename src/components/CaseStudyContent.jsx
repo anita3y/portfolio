@@ -438,6 +438,7 @@ function CaseStudyMediaSlot({ item, className }) {
         item.wide && "cs-slot--wide",
         item.square && "cs-slot--square",
         item.fit === "contain" && "cs-slot--contain",
+        item.diagram && "cs-slot--diagram",
         className
       ]
         .filter(Boolean)

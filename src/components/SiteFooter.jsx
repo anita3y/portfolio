@@ -8,13 +8,13 @@ const COPIED_MS = 1800;
 const FOOTER_LINKS = [
   {
     id: "x",
-    label: "X",
+    label: "x",
     href: "https://x.com/nitayxxn",
     external: true
   },
   {
     id: "linkedin",
-    label: "LinkedIn",
+    label: "linkedin",
     href: "https://www.linkedin.com/in/anitayandesign/",
     external: true
   },
@@ -24,8 +24,14 @@ const FOOTER_LINKS = [
     copyEmail: true
   },
   {
+    id: "pinterest",
+    label: "pinterest",
+    href: "https://ca.pinterest.com/anita3yan/",
+    external: true
+  },
+  {
     id: "resume",
-    label: "Resume",
+    label: "resume",
     href: "https://drive.google.com/file/d/13nPyWPW9mGbElq2e7on_iw-K27GMD3-K/view?usp=sharing",
     external: true
   }

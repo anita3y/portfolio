@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { hapticTick, pulseHapticClass } from "../utils/haptics.js";
+import PlayTrayCell from "./PlayTrayCell.jsx";
 
 const MAX_TILT = 5;
+const SLIDE_MS = 380;
 
-function ArtifactThumbMedia({ artifact, hovering = false }) {
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function ArtifactThumbMedia({ artifact, isHovered }) {
   const slides = artifact.thumbnailSlides?.length ? artifact.thumbnailSlides : null;
   const videoRef = useRef(null);
   const [slideIndex, setSlideIndex] = useState(0);
   const [videoFailed, setVideoFailed] = useState(false);
-  /* Still frame until hover when both thumbnail + video are set (e.g. Collage). */
-  const hoverPlay = Boolean(artifact.thumbnail && artifact.thumbnailVideo);
+  const stillSeconds = Number.isFinite(artifact.thumbnailStart)
+    ? artifact.thumbnailStart
+    : 0;
 
   useEffect(() => {
     setVideoFailed(false);
@@ -19,73 +26,73 @@ function ArtifactThumbMedia({ artifact, hovering = false }) {
     if (!artifact.thumbnailVideo || videoFailed) return undefined;
     const video = videoRef.current;
     if (!video) return undefined;
+
     video.muted = true;
     video.defaultMuted = true;
 
-    if (hoverPlay) {
-      const start = Number(artifact.thumbnailStart) || 0;
-      if (!hovering) {
-        video.pause();
-        try {
-          video.currentTime = start;
-        } catch {
-          /* seek may fail before metadata */
-        }
-        return undefined;
+    const seekStill = () => {
+      if (!Number.isFinite(stillSeconds)) return;
+      if (Math.abs(video.currentTime - stillSeconds) > 0.08) {
+        video.currentTime = stillSeconds;
       }
+    };
+
+    const onReady = () => {
+      seekStill();
+      if (!isHovered || prefersReducedMotion()) {
+        video.pause();
+      }
+    };
+
+    video.addEventListener("loadedmetadata", onReady);
+    video.addEventListener("loadeddata", onReady);
+    if (video.readyState >= 1) onReady();
+
+    if (isHovered && !prefersReducedMotion()) {
       const play = () => {
         video.play().catch(() => {});
       };
       play();
       video.addEventListener("canplay", play);
-      return () => video.removeEventListener("canplay", play);
+      return () => {
+        video.removeEventListener("loadedmetadata", onReady);
+        video.removeEventListener("loadeddata", onReady);
+        video.removeEventListener("canplay", play);
+      };
     }
 
-    const play = () => {
-      video.play().catch(() => {});
+    video.pause();
+    seekStill();
+    return () => {
+      video.removeEventListener("loadedmetadata", onReady);
+      video.removeEventListener("loadeddata", onReady);
     };
-    play();
-    video.addEventListener("canplay", play);
-    return () => video.removeEventListener("canplay", play);
-  }, [
-    artifact.thumbnailVideo,
-    artifact.thumbnailStart,
-    videoFailed,
-    hoverPlay,
-    hovering
-  ]);
+  }, [artifact.thumbnailVideo, videoFailed, isHovered, stillSeconds]);
 
   useEffect(() => {
     if (!slides) {
       setSlideIndex(0);
       return undefined;
     }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    if (!isHovered || prefersReducedMotion()) {
+      setSlideIndex(0);
+      return undefined;
+    }
 
     let intervalId;
     const startId = window.setTimeout(() => {
       setSlideIndex(1 % slides.length);
       intervalId = window.setInterval(() => {
         setSlideIndex((current) => (current + 1) % slides.length);
-      }, 380);
+      }, SLIDE_MS);
     }, 50);
 
     return () => {
       window.clearTimeout(startId);
       window.clearInterval(intervalId);
     };
-  }, [slides]);
-
-  if (hoverPlay && !hovering && !videoFailed) {
-    return (
-      <img
-        className="play-artifact__img"
-        src={artifact.thumbnail}
-        alt=""
-        draggable={false}
-      />
-    );
-  }
+  }, [slides, isHovered]);
 
   if (artifact.thumbnailVideo && !videoFailed) {
     return (
@@ -93,7 +100,7 @@ function ArtifactThumbMedia({ artifact, hovering = false }) {
         ref={videoRef}
         className="play-artifact__video"
         src={artifact.thumbnailVideo}
-        autoPlay={!hoverPlay}
+        poster={artifact.thumbnail || undefined}
         loop
         muted
         playsInline
@@ -149,7 +156,10 @@ function ArtifactThumb({ artifact, onOpen }) {
   const onPointerMove = (event) => {
     const el = wrapRef.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) {
+      setTilt((prev) => (prev.hovering ? prev : { rx: 0, ry: 0, hovering: true }));
+      return;
+    }
 
     const rect = el.getBoundingClientRect();
     const px = (event.clientX - rect.left) / rect.width - 0.5;
@@ -175,12 +185,12 @@ function ArtifactThumb({ artifact, onOpen }) {
         tilt.hovering ? " is-tilting" : ""
       }`}
       onClick={open}
+      onPointerEnter={() => setTilt((prev) => ({ ...prev, hovering: true }))}
       onPointerMove={onPointerMove}
       onPointerLeave={resetTilt}
       onPointerCancel={resetTilt}
       aria-label={`Open ${artifact.title}`}
       aria-haspopup="dialog"
-      data-cursor-hover=""
       style={{
         transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(${
           tilt.hovering ? 1.03 : 1
@@ -188,7 +198,7 @@ function ArtifactThumb({ artifact, onOpen }) {
       }}
     >
       <span ref={wrapRef} className="play-artifact__lift">
-        <ArtifactThumbMedia artifact={artifact} hovering={tilt.hovering} />
+        <ArtifactThumbMedia artifact={artifact} isHovered={tilt.hovering} />
       </span>
     </button>
   );
@@ -200,10 +210,16 @@ export default function PlayArtifactsGrid({ artifacts, onOpen }) {
       {artifacts.map((artifact) => (
         <div
           key={artifact.id}
-          className={`play-artifacts__cell play-artifacts__cell--${artifact.size}`}
+          className={`play-artifacts__cell play-artifacts__cell--${artifact.size}${
+            artifact.kind === "tray" ? ` play-artifacts__cell--tray play-artifacts__cell--tray-${artifact.tray}` : ""
+          }${artifact.posterTall ? " play-artifacts__cell--poster-tall" : ""}`}
           role="listitem"
         >
-          <ArtifactThumb artifact={artifact} onOpen={onOpen} />
+          {artifact.kind === "tray" ? (
+            <PlayTrayCell artifact={artifact} onOpen={onOpen} />
+          ) : (
+            <ArtifactThumb artifact={artifact} onOpen={onOpen} />
+          )}
         </div>
       ))}
     </div>

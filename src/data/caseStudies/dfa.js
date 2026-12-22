@@ -17,8 +17,9 @@ const SOLUTION_COMPONENTS = assetUrl("/case-studies/dfa/solution/components.png"
 
 export const DFA_CASE_STUDY = {
   id: "design-for-america",
-  breadcrumb: ["Portfolio", "Work: Design for America"],
-  title: "Design for America x NYU",
+  breadcrumb: ["Portfolio", "Work: Design for America @ NYU Website"],
+  title: "Design for America @ NYU Website",
+  subtitle: "Website and brand identity for community of 1,000+ students",
   details: [
     { label: "role", value: "Product Designer" },
     { label: "timeline", value: "Aug-Sept 2026" },

@@ -83,9 +83,17 @@ function DealCard({ project, onOpen, slotRef }) {
             />
           </span>
         </span>
+        {project.badge ? (
+          <span className="wdeal-card__badge">{project.badge}</span>
+        ) : null}
       </button>
       <p className="wdeal__caption">
-        <span className="wdeal__caption-title">{project.headline || project.title}</span>
+        <span className="wdeal__caption-copy">
+          <span className="wdeal__caption-title">{project.title}</span>
+          {project.description ? (
+            <span className="wdeal__caption-desc">{project.description}</span>
+          ) : null}
+        </span>
         <span className="wdeal__caption-year">{soon ? project.tabYear ?? "coming soon" : project.year}</span>
       </p>
     </div>
