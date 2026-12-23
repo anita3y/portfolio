@@ -9435,6 +9435,33 @@ a.about-browser__url:hover .about-browser__url-text {
   aspect-ratio: 355 / 260;
 }
 
+/* Top WHOOP tray fills the first row so Flower Market does not leave a white band. */
+.play-artifacts__cell--tray-video:first-child {
+  aspect-ratio: auto;
+  align-self: stretch;
+  min-height: 100%;
+}
+
+.play-artifacts__cell--tray-video:first-child .play-tray--video {
+  height: 100%;
+  min-height: 100%;
+}
+
+/* Close the white band between the top trays and the row under them. */
+@media (min-width: 901px) {
+  .play-artifacts__cell--tray-video:first-child,
+  .play-artifacts__cell--tray-video:first-child + .play-artifacts__cell--tray-poster {
+    overflow: visible;
+    z-index: 1;
+  }
+
+  .play-artifacts__cell--tray-video:first-child .play-tray--video,
+  .play-artifacts__cell--tray-video:first-child + .play-artifacts__cell--tray-poster .play-tray--poster {
+    height: calc(100% + var(--play-masonry-gap));
+    min-height: calc(100% + var(--play-masonry-gap));
+  }
+}
+
 .play-tray--video {
   padding: clamp(0.95rem, 1.9vw, 1.35rem);
   height: 100%;
@@ -9972,10 +9999,127 @@ a.about-browser__url:hover .about-browser__url-text {
   object-position: center;
 }
 
-/* Nude Project shirts: full-width grey row, original black photos, 8px corners. */
-.play-artifacts__cell--tray-shirt {
-  grid-column: 1 / -1;
+/* Finite demo sits in a poster-style grey tray where Flower Market used to be. */
+.play-artifacts__cell--tray-poster-video {
+  align-self: stretch;
+}
+
+.play-artifacts__cell--tray-poster-video .play-tray--poster-video,
+.play-artifacts__cell--tray-poster-video .play-tray__stage--poster {
+  --play-tray-pad-top: clamp(1.05rem, 2vw, 1.4rem);
+  --play-tray-pad-x: clamp(1.05rem, 2vw, 1.4rem);
+  --play-tray-pad-bottom: clamp(1.05rem, 2vw, 1.4rem);
+  overflow: clip;
+  height: 100%;
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+/* Short poster trays fill the row so no white gap sits under the grey. */
+.play-artifacts__cell--tray-poster:not(.play-artifacts__cell--poster-tall) {
+  align-self: stretch;
+}
+
+.play-artifacts__cell--tray-poster:not(.play-artifacts__cell--poster-tall) .play-tray--poster,
+.play-artifacts__cell--tray-poster:not(.play-artifacts__cell--poster-tall) .play-tray__stage--poster {
+  height: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+}
+
+.play-artifacts__cell--tray-poster:not(.play-artifacts__cell--poster-tall) .play-tray--poster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-artifacts__cell--tray-poster:not(.play-artifacts__cell--poster-tall) .play-tray__stage--poster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.play-tray__poster-card--video {
+  /* Crop window: original 1344×974, keep phone UI x=150..1196. */
+  --finite-src-w: 1344;
+  --finite-src-h: 974;
+  --finite-crop-x: 150;
+  --finite-crop-w: 1046;
+  width: min(78%, 16.5rem);
+  aspect-ratio: 1046 / 974;
+  background: #f0d2c4;
+  overflow: hidden;
+}
+
+.play-tray__poster-card--video .play-tray__poster-media,
+.play-tray__poster-card--video .play-tray__poster-visual {
+  position: relative;
   width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.play-artifacts__cell--share-shirt-row {
+  align-self: stretch;
+}
+
+.play-artifacts__cell--share-shirt-row.play-artifacts__cell--tray-video {
+  aspect-ratio: auto;
+  min-height: 100%;
+}
+
+.play-artifacts__cell--share-shirt-row .play-tray--video {
+  height: 100%;
+  min-height: 100%;
+}
+
+.play-tray__poster-card--video .play-tray__poster-video-still,
+.play-tray__poster-card--video .play-tray__poster-video-media,
+.play-tray__poster-card--video img.play-tray__poster-video-still {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: calc(var(--finite-crop-x) / var(--finite-crop-w) * -100%);
+  width: calc(var(--finite-src-w) / var(--finite-crop-w) * 100%);
+  height: 100%;
+  max-width: none;
+  object-fit: fill;
+  object-position: center;
+  border-radius: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.play-tray__poster-video-still {
+  z-index: 1;
+}
+
+.play-tray__poster-video-media {
+  opacity: 0;
+  z-index: 0;
+}
+
+.play-tray__poster-card--video.is-playing .play-tray__poster-video-media {
+  opacity: 1;
+  z-index: 2;
+}
+
+.play-tray__poster-card--video.is-playing .play-tray__poster-video-still {
+  opacity: 0;
+}
+
+/* Growing-up collage shares the bottom row with the remaining shirts. */
+.play-artifacts__cell--tray-shirt {
+  grid-column: 2 / -1;
+  width: 100%;
+  align-self: stretch;
+}
+
+.play-artifacts__cell--tray-shirt .play-tray--shirt {
+  height: 100%;
 }
 
 .play-tray--shirt {
@@ -10001,7 +10145,7 @@ a.about-browser__url:hover .about-browser__url-text {
   display: block;
   flex: 1 1 0;
   width: 100%;
-  max-width: min(32%, 18.5rem);
+  max-width: min(46%, 18.5rem);
   margin: 0;
   padding: 0;
   border: none;
@@ -10047,6 +10191,10 @@ a.about-browser__url:hover .about-browser__url-text {
 }
 
 @media (max-width: 900px) {
+  .play-artifacts__cell--tray-shirt {
+    grid-column: 1 / -1;
+  }
+
   .play-tray__stage--shirt {
     flex-wrap: wrap;
   }
