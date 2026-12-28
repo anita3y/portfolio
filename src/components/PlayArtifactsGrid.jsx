@@ -212,7 +212,9 @@ export default function PlayArtifactsGrid({ artifacts, onOpen }) {
           key={artifact.id}
           className={`play-artifacts__cell play-artifacts__cell--${artifact.size}${
             artifact.kind === "tray" ? ` play-artifacts__cell--tray play-artifacts__cell--tray-${artifact.tray}` : ""
-          }${artifact.posterTall ? " play-artifacts__cell--poster-tall" : ""}`}
+          }${artifact.posterTall ? " play-artifacts__cell--poster-tall" : ""}${
+            artifact.shareShirtRow ? " play-artifacts__cell--share-shirt-row" : ""
+          }`}
           role="listitem"
         >
           {artifact.kind === "tray" ? (
